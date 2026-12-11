@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AuthService.cs" />
+    <Compile Include="FraudDetectionEngine.cs" />
     <Compile Include="PasswordPolicyValidator.cs" />
     <Compile Include="PasswordService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -19,7 +19,7 @@ namespace MyProject007
         private TextBox txtOldPassword;
         private TextBox txtNewPassword;
         private TextBox txtConfirmPassword;
-        private CheckBox chkShowPassword; 
+        private CheckBox chkShowPassword;
         private Button btnSave;
         private Button btnCancel;
 
@@ -39,47 +39,73 @@ namespace MyProject007
             this.MaximizeBox = false;
             this.BackColor = UiTheme.BgDark;
 
-            Panel card = new Panel { Size = new Size(400, 410), Location = new Point(22, 15), BackColor = UiTheme.CardBg };
+            Ark3DPanel card = new Ark3DPanel
+            {
+                Size = new Size(400, 410),
+                Location = new Point(22, 15),
+                CardTopColor = Color.FromArgb(24, 44, 72),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 16
+            };
 
             Label lblTitle = new Label
             {
                 Text = _isForced ? "İLK GİRİŞ PAROLA BELİRLEME" : "PAROLA GÜNCELLEME",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = UiTheme.VibrantGold,
+                BackColor = Color.Transparent,
                 Location = new Point(25, 20),
                 AutoSize = true
             };
 
-            
-            Label lblOld = new Label { Text = "Mevcut Parola", Location = new Point(25, 65), ForeColor = UiTheme.PureWhite, AutoSize = true };
+            Label lblOld = new Label
+            {
+                Text = "Mevcut Parola",
+                Location = new Point(25, 65),
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                AutoSize = true
+            };
             txtOldPassword = new TextBox { Location = new Point(25, 88), Size = new Size(350, 28) };
             UiTheme.StyleTextBox(txtOldPassword);
             UiTheme.SetPlaceholder(txtOldPassword, HINT_OLD, isPassword: true);
 
-            
-            Label lblNew = new Label { Text = "Yeni Parola", Location = new Point(25, 128), ForeColor = UiTheme.PureWhite, AutoSize = true };
+            Label lblNew = new Label
+            {
+                Text = "Yeni Parola",
+                Location = new Point(25, 128),
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                AutoSize = true
+            };
             txtNewPassword = new TextBox { Location = new Point(25, 150), Size = new Size(350, 28) };
             UiTheme.StyleTextBox(txtNewPassword);
             UiTheme.SetPlaceholder(txtNewPassword, HINT_NEW, isPassword: true);
 
-            
-            Label lblConfirm = new Label { Text = "Yeni Parola (Tekrar)", Location = new Point(25, 190), ForeColor = UiTheme.PureWhite, AutoSize = true };
+            Label lblConfirm = new Label
+            {
+                Text = "Yeni Parola (Tekrar)",
+                Location = new Point(25, 190),
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                AutoSize = true
+            };
             txtConfirmPassword = new TextBox { Location = new Point(25, 212), Size = new Size(350, 28) };
             UiTheme.StyleTextBox(txtConfirmPassword);
             UiTheme.SetPlaceholder(txtConfirmPassword, HINT_CONFIRM, isPassword: true);
 
-           
             chkShowPassword = new CheckBox
             {
                 Text = "Şifreleri Göster",
                 ForeColor = UiTheme.LightIceBlue,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(25, 250),
                 AutoSize = true
             };
             chkShowPassword.CheckedChanged += ChkShowPassword_CheckedChanged;
 
-        
             btnSave = new Button { Text = "PAROLAYI GÜNCELLE", Location = new Point(25, 290), Size = new Size(350, 40) };
             UiTheme.StyleButton(btnSave, UiTheme.VibrantGold, Color.FromArgb(10, 18, 36));
             btnSave.Click += BtnSave_Click;
@@ -108,7 +134,6 @@ namespace MyProject007
         {
             bool show = chkShowPassword.Checked;
 
-            
             if (txtOldPassword.Text != HINT_OLD) txtOldPassword.UseSystemPasswordChar = !show;
             if (txtNewPassword.Text != HINT_NEW) txtNewPassword.UseSystemPasswordChar = !show;
             if (txtConfirmPassword.Text != HINT_CONFIRM) txtConfirmPassword.UseSystemPasswordChar = !show;

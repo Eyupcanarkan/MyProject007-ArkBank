@@ -14,7 +14,8 @@ namespace MyProject007
         private const string HINT_EMAIL = "Örn: ad@banka.com";
         private const string HINT_PASS = "Parolanızı giriniz";
 
-        private Panel pnlCard;
+        private Ark3DGlobeControl globe3D;
+        private Ark3DPanel pnlCard;
         private Label lblTitle;
         private Label lblSubtitle;
         private Label lblEmail;
@@ -36,23 +37,35 @@ namespace MyProject007
         private void InitializeCustomDesign()
         {
             this.Text = "ARK BANK - Kurumsal & Özel Bankacılık";
-            this.Size = new Size(480, 580);
+            this.Size = new Size(860, 560);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.BackColor = UiTheme.BgDark;
 
-            pnlCard = new Panel
+            // Sol Sütun: 3D Dönen Dünya Küresi
+            globe3D = new Ark3DGlobeControl
+            {
+                Location = new Point(20, 22),
+                Size = new Size(385, 480)
+            };
+
+            // Sağ Sütun: 3D Giriş Kartı
+            pnlCard = new Ark3DPanel
             {
                 Size = new Size(400, 480),
-                Location = new Point(32, 25),
-                BackColor = UiTheme.CardBg
+                Location = new Point(425, 22),
+                CardTopColor = Color.FromArgb(24, 44, 72),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 18
             };
 
             lblTitle = new Label
             {
                 Text = "ARK BANK",
                 ForeColor = UiTheme.VibrantGold,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 18F, FontStyle.Bold),
                 Location = new Point(35, 25),
                 AutoSize = true
@@ -62,31 +75,53 @@ namespace MyProject007
             {
                 Text = "Geleceğin Güvenli Dijital Bankacılığı",
                 ForeColor = UiTheme.LightIceBlue,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(37, 65),
                 AutoSize = true
             };
 
-
-            lblEmail = new Label { Text = "E-Posta Adresi", ForeColor = UiTheme.PureWhite, Font = new Font("Segoe UI", 9.5F), Location = new Point(35, 115), AutoSize = true };
+            lblEmail = new Label
+            {
+                Text = "E-Posta Adresi",
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 9.5F),
+                Location = new Point(35, 115),
+                AutoSize = true
+            };
             txtEmail = new TextBox { Location = new Point(35, 140), Size = new Size(330, 28) };
             UiTheme.StyleTextBox(txtEmail);
             UiTheme.SetPlaceholder(txtEmail, HINT_EMAIL);
             txtEmail.TextChanged += TxtEmail_TextChanged;
 
-            lblEmailWarn = new Label { Text = "", Font = new Font("Segoe UI", 8.5F, FontStyle.Italic), Location = new Point(35, 170), AutoSize = true };
+            lblEmailWarn = new Label
+            {
+                Text = "",
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
+                Location = new Point(35, 170),
+                AutoSize = true
+            };
 
-            
-            lblPassword = new Label { Text = "Parola", ForeColor = UiTheme.PureWhite, Font = new Font("Segoe UI", 9.5F), Location = new Point(35, 195), AutoSize = true };
+            lblPassword = new Label
+            {
+                Text = "Parola",
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 9.5F),
+                Location = new Point(35, 195),
+                AutoSize = true
+            };
             txtPassword = new TextBox { Location = new Point(35, 220), Size = new Size(330, 28) };
             UiTheme.StyleTextBox(txtPassword);
             UiTheme.SetPlaceholder(txtPassword, HINT_PASS, isPassword: true);
 
-           
             chkShowPassword = new CheckBox
             {
                 Text = "Şifreyi Göster",
                 ForeColor = UiTheme.LightIceBlue,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 8.5F),
                 Location = new Point(35, 255),
                 AutoSize = true
@@ -97,27 +132,26 @@ namespace MyProject007
                     txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
             };
 
-            
             chkRememberMe = new CheckBox
             {
                 Text = "Beni Hatırla",
                 ForeColor = UiTheme.LightIceBlue,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 8.5F),
                 Location = new Point(245, 255),
                 AutoSize = true
             };
 
-            
             btnLogin = new Button { Text = "GİRİŞ YAP", Location = new Point(35, 305), Size = new Size(330, 42) };
             UiTheme.StyleButton(btnLogin, UiTheme.VibrantGold, Color.FromArgb(10, 18, 36));
             btnLogin.Click += BtnLogin_Click;
 
-          
             lnkForgotPassword = new LinkLabel
             {
                 Text = "Şifrenizi mi unuttunuz?",
                 LinkColor = UiTheme.LightIceBlue,
                 ActiveLinkColor = UiTheme.VibrantGold,
+                BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(135, 370),
                 AutoSize = true
@@ -144,6 +178,7 @@ namespace MyProject007
             pnlCard.Controls.Add(btnLogin);
             pnlCard.Controls.Add(lnkForgotPassword);
 
+            this.Controls.Add(globe3D);
             this.Controls.Add(pnlCard);
             this.AcceptButton = btnLogin;
         }

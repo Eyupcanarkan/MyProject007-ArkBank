@@ -9,6 +9,7 @@ namespace MyProject007
     public partial class MainForm : Form
     {
         private readonly UserService _userService = new UserService();
+        private readonly ArkBankApiServer _apiServer = new ArkBankApiServer();
 
         private Timer timerSession;
         private bool sessionUyarisiGosterildi = false;
@@ -23,26 +24,29 @@ namespace MyProject007
         private Label lblRole;
         private Label lblKalanSure;
         private Button btnUserManagement;
+        private Button btnWealthCenter;
         private Button btnLogout;
 
-        private Panel pnlBalanceCard;
+        private Ark3DPanel pnlBalanceCard;
+        private ArkBank3DCardControl card3D;
         private Label lblCardHead;
         private Label lblAccNo;
         private Label lblBalanceValue;
         private Button btnChangePassword;
         private Button btnChangeDuressPassword;
 
-        private Panel pnlTransfer;
+        private Ark3DPanel pnlTransfer;
         private TextBox txtTargetAcc;
         private TextBox txtTransferAmount;
         private TextBox txtTransferDesc;
         private Button btnSendMoney;
 
-    
-        private Panel pnlHistory;
+        private Ark3DPanel pnlHistory;
         private DataGridView dgvHistory;
+        private Button btnExportCsv;
 
-        private Panel pnlAdminDashboard;
+        private Ark3DPanel pnlAdminDashboard;
+        private AdminSoc3DControl soc3D;
 
         public MainForm()
         {
@@ -57,7 +61,7 @@ namespace MyProject007
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = UiTheme.BgDark;
 
-         
+            // Üst Başlık Çubuğu
             pnlHeader = new Panel { Dock = DockStyle.Top, Height = 95, BackColor = UiTheme.CardBg };
 
             lblBankLogo = new Label
@@ -109,6 +113,17 @@ namespace MyProject007
                 BakiyeVeGecmisYukle();
             };
 
+            btnWealthCenter = new Button { Text = "KASA & VARLIK", Size = new Size(185, 42), Location = new Point(775, 26) };
+            UiTheme.StyleButton(btnWealthCenter, UiTheme.VibrantGold, Color.FromArgb(10, 18, 36));
+            btnWealthCenter.Click += (s, e) =>
+            {
+                using (var form = new WealthAndVaultForm())
+                {
+                    form.ShowDialog();
+                }
+                BakiyeVeGecmisYukle();
+            };
+
             btnLogout = new Button { Text = "ÇIKIŞ", Size = new Size(100, 42), Location = new Point(980, 26) };
             UiTheme.StyleButton(btnLogout, UiTheme.CrimsonRed, Color.White);
             btnLogout.Click += BtnLogout_Click;
@@ -118,15 +133,25 @@ namespace MyProject007
             pnlHeader.Controls.Add(lblRole);
             pnlHeader.Controls.Add(lblKalanSure);
             pnlHeader.Controls.Add(btnUserManagement);
+            pnlHeader.Controls.Add(btnWealthCenter);
             pnlHeader.Controls.Add(btnLogout);
 
-      
-            pnlBalanceCard = new Panel { Size = new Size(520, 205), Location = new Point(30, 115), BackColor = UiTheme.CardBg };
-            lblCardHead = new Label { Text = "VADESİZ MEVDUAT HESABI", Location = new Point(22, 18), ForeColor = UiTheme.SoftGold, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), AutoSize = true };
-            lblAccNo = new Label { Text = "Hesap No: ...", Location = new Point(22, 48), ForeColor = UiTheme.PureWhite, Font = new Font("Segoe UI", 10.5F), AutoSize = true };
-            lblBalanceValue = new Label { Text = "0.00 TL", Location = new Point(20, 85), ForeColor = UiTheme.VibrantGold, Font = new Font("Segoe UI", 26F, FontStyle.Bold), AutoSize = true };
+            // 3D Bakiye Paneli
+            pnlBalanceCard = new Ark3DPanel
+            {
+                Size = new Size(526, 205),
+                Location = new Point(30, 115),
+                CardTopColor = Color.FromArgb(22, 40, 66),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 16
+            };
 
-            btnChangePassword = new Button { Text = "Parola Değiştir", Location = new Point(220, 150), Size = new Size(130, 34) };
+            lblCardHead = new Label { Text = "VADESİZ MEVDUAT HESABI", Location = new Point(22, 18), ForeColor = UiTheme.SoftGold, BackColor = Color.Transparent, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), AutoSize = true };
+            lblAccNo = new Label { Text = "Hesap No: ...", Location = new Point(22, 48), ForeColor = UiTheme.PureWhite, BackColor = Color.Transparent, Font = new Font("Segoe UI", 10.5F), AutoSize = true, Visible = false };
+            lblBalanceValue = new Label { Text = "0.00 TL", Location = new Point(20, 85), ForeColor = UiTheme.VibrantGold, BackColor = Color.Transparent, Font = new Font("Segoe UI", 24F, FontStyle.Bold), AutoSize = true };
+
+            btnChangePassword = new Button { Text = "Parola Değiştir", Location = new Point(220, 150), Size = new Size(115, 34) };
             UiTheme.StyleButton(btnChangePassword, UiTheme.CardLightBg, UiTheme.PureWhite);
             btnChangePassword.Click += (s, e) =>
             {
@@ -138,7 +163,7 @@ namespace MyProject007
                 this.Show();
             };
 
-            btnChangeDuressPassword = new Button { Text = "Panik Parolası Belirle", Location = new Point(360, 150), Size = new Size(145, 34) };
+            btnChangeDuressPassword = new Button { Text = "Panik Parolası", Location = new Point(345, 150), Size = new Size(115, 34) };
             UiTheme.StyleButton(btnChangeDuressPassword, UiTheme.VibrantGold, Color.FromArgb(10, 18, 36));
             btnChangeDuressPassword.Click += (s, e) =>
             {
@@ -154,21 +179,30 @@ namespace MyProject007
             pnlBalanceCard.Controls.Add(btnChangePassword);
             pnlBalanceCard.Controls.Add(btnChangeDuressPassword);
 
-      
-            pnlTransfer = new Panel { Size = new Size(530, 205), Location = new Point(570, 115), BackColor = UiTheme.CardBg };
-            Label lblTransHead = new Label { Text = "HIZLI HAVALE / EFT", Location = new Point(20, 15), ForeColor = UiTheme.VibrantGold, Font = new Font("Segoe UI", 10F, FontStyle.Bold), AutoSize = true };
+            // 3D Transfer Paneli
+            pnlTransfer = new Ark3DPanel
+            {
+                Size = new Size(530, 205),
+                Location = new Point(570, 115),
+                CardTopColor = Color.FromArgb(22, 40, 66),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 16
+            };
 
-            Label lblTarget = new Label { Text = "Alıcı Hesap Numarası", Location = new Point(20, 42), ForeColor = UiTheme.LightIceBlue, Font = new Font("Segoe UI", 9F), AutoSize = true };
+            Label lblTransHead = new Label { Text = "HIZLI HAVALE / EFT", Location = new Point(20, 15), ForeColor = UiTheme.VibrantGold, BackColor = Color.Transparent, Font = new Font("Segoe UI", 10F, FontStyle.Bold), AutoSize = true };
+
+            Label lblTarget = new Label { Text = "Alıcı Hesap Numarası", Location = new Point(20, 42), ForeColor = UiTheme.LightIceBlue, BackColor = Color.Transparent, Font = new Font("Segoe UI", 9F), AutoSize = true };
             txtTargetAcc = new TextBox { Location = new Point(20, 64), Size = new Size(230, 28) };
             UiTheme.StyleTextBox(txtTargetAcc);
             UiTheme.SetPlaceholder(txtTargetAcc, HINT_TARGET_ACC);
 
-            Label lblAmount = new Label { Text = "Tutar (TL)", Location = new Point(270, 42), ForeColor = UiTheme.LightIceBlue, Font = new Font("Segoe UI", 9F), AutoSize = true };
+            Label lblAmount = new Label { Text = "Tutar (TL)", Location = new Point(270, 42), ForeColor = UiTheme.LightIceBlue, BackColor = Color.Transparent, Font = new Font("Segoe UI", 9F), AutoSize = true };
             txtTransferAmount = new TextBox { Location = new Point(270, 64), Size = new Size(230, 28) };
             UiTheme.StyleTextBox(txtTransferAmount);
             UiTheme.SetPlaceholder(txtTransferAmount, HINT_AMOUNT);
 
-            Label lblDesc = new Label { Text = "Açıklama", Location = new Point(20, 98), ForeColor = UiTheme.LightIceBlue, Font = new Font("Segoe UI", 9F), AutoSize = true };
+            Label lblDesc = new Label { Text = "Açıklama", Location = new Point(20, 98), ForeColor = UiTheme.LightIceBlue, BackColor = Color.Transparent, Font = new Font("Segoe UI", 9F), AutoSize = true };
             txtTransferDesc = new TextBox { Location = new Point(20, 120), Size = new Size(480, 28) };
             UiTheme.StyleTextBox(txtTransferDesc);
             UiTheme.SetPlaceholder(txtTransferDesc, HINT_DESC);
@@ -186,9 +220,31 @@ namespace MyProject007
             pnlTransfer.Controls.Add(txtTransferDesc);
             pnlTransfer.Controls.Add(btnSendMoney);
 
-            
-            pnlHistory = new Panel { Size = new Size(1070, 340), Location = new Point(30, 335), BackColor = UiTheme.CardBg };
-            Label lblHistoryTitle = new Label { Text = "HESAP HAREKETLERİ GEÇMİŞİ", Location = new Point(20, 15), ForeColor = UiTheme.PureWhite, Font = new Font("Segoe UI", 11F, FontStyle.Bold), AutoSize = true };
+            // 3D Hesap Hareketleri Paneli
+            pnlHistory = new Ark3DPanel
+            {
+                Size = new Size(1070, 340),
+                Location = new Point(30, 335),
+                CardTopColor = Color.FromArgb(22, 40, 66),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 16
+            };
+
+            Label lblHistoryTitle = new Label { Text = "HESAP HAREKETLERİ GEÇMİŞİ", Location = new Point(20, 16), ForeColor = UiTheme.PureWhite, BackColor = Color.Transparent, Font = new Font("Segoe UI", 11F, FontStyle.Bold), AutoSize = true };
+
+            btnExportCsv = new Button { Text = "EXCEL / CSV AKTAR", Location = new Point(890, 12), Size = new Size(160, 30) };
+            UiTheme.StyleButton(btnExportCsv, UiTheme.CardLightBg, UiTheme.VibrantGold);
+            btnExportCsv.Click += (s, e) =>
+            {
+                if (dgvHistory.Rows.Count == 0)
+                {
+                    ArkToastNotification.ShowToast("DIŞA AKTARIM", "Aktarılacak hesap hareketi bulunamadı.", ToastType.Warning);
+                    return;
+                }
+                ReceiptAndExportService.ExportDataGridViewToCsv(dgvHistory, "ARK_BANK_Hesap_Hareketleri");
+                ArkToastNotification.ShowToast("RAPOR HAZIR", "Hesap hareketleri CSV/Excel formatında kaydedildi.", ToastType.Success);
+            };
 
             dgvHistory = new DataGridView
             {
@@ -212,30 +268,111 @@ namespace MyProject007
             dgvHistory.EnableHeadersVisualStyles = false;
 
             pnlHistory.Controls.Add(lblHistoryTitle);
+            pnlHistory.Controls.Add(btnExportCsv);
             pnlHistory.Controls.Add(dgvHistory);
 
-            
-            pnlAdminDashboard = new Panel { Size = new Size(1070, 560), Location = new Point(30, 115), BackColor = UiTheme.CardBg, Visible = false };
-            Label lblAdminHead = new Label { Text = "ARK BANK - SİSTEM VE GÜVENLİK YÖNETİM MERKEZİ", ForeColor = UiTheme.VibrantGold, Font = new Font("Segoe UI", 13F, FontStyle.Bold), Location = new Point(25, 25), AutoSize = true };
+            // 3D Admin Yönetim & SOC Merkezi Paneli
+            pnlAdminDashboard = new Ark3DPanel
+            {
+                Size = new Size(1070, 560),
+                Location = new Point(30, 115),
+                CardTopColor = Color.FromArgb(22, 40, 66),
+                CardBottomColor = Color.FromArgb(13, 24, 42),
+                AccentBorderColor = UiTheme.VibrantGold,
+                CornerRadius = 16,
+                Visible = false
+            };
+
+            Label lblAdminHead = new Label { Text = "ARK BANK - SİBER GÜVENLİK OPERASYON MERKEZİ (SOC)", ForeColor = UiTheme.VibrantGold, BackColor = Color.Transparent, Font = new Font("Segoe UI", 13F, FontStyle.Bold), Location = new Point(25, 22), AutoSize = true };
             Label lblAdminInfo = new Label
             {
                 Text = "Yönetici Hesabı Aktif.\n\n" +
-                       "• Bireysel bankacılık ve transfer işlemleri sistem denetimi kuralları gereğince bu hesapta devre dışıdır.\n" +
-                       "• Müşterileri listelemek, yeni kullanıcı açmak ve durum değiştirmek için 'KULLANICI YÖNETİMİ' butonunu kullanınız.\n" +
-                       "• Güvenlik alarm ve işlem denetim kayıtları SQL AuditLogs tablosunda anlık takip edilmektedir.",
+                       "• Müşterileri yönetebilir, 2FA Google Authenticator eşleştirebilir, canlı REST API sunucusunu açabilir ve otomatik birim testlerini çalıştırabilirsiniz.\n" +
+                       "• Güvenlik alarm ve işlem denetim kayıtları SQL AuditLogs tablosunda ve aşağıdaki 3D SOC telemetrisinde anlık izlenmektedir.",
                 ForeColor = UiTheme.LightIceBlue,
-                Font = new Font("Segoe UI", 11F),
-                Location = new Point(25, 75),
-                Size = new Size(1000, 200)
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 10.5F),
+                Location = new Point(25, 62),
+                Size = new Size(1015, 130)
             };
 
-            Button btnGoUsers = new Button { Text = "MÜŞTERİ YÖNETİMİNE GİT", Location = new Point(25, 230), Size = new Size(250, 45) };
+            Button btnGoUsers = new Button { Text = "MÜŞTERİ YÖNETİMİ", Location = new Point(25, 215), Size = new Size(190, 45) };
             UiTheme.StyleButton(btnGoUsers, UiTheme.VibrantGold, Color.FromArgb(10, 18, 36));
             btnGoUsers.Click += (s, e) => btnUserManagement.PerformClick();
+
+            soc3D = new AdminSoc3DControl
+            {
+                Location = new Point(25, 278),
+                Size = new Size(1015, 255)
+            };
+
+            Button btnSimAlert = new Button { Text = "⚠️ PANİK ALARMI", Location = new Point(225, 215), Size = new Size(190, 45) };
+            UiTheme.StyleButton(btnSimAlert, UiTheme.CrimsonRed, Color.White);
+            bool alertOn = false;
+            btnSimAlert.Click += (s, e) =>
+            {
+                alertOn = !alertOn;
+                soc3D.TriggerDuressAlert(alertOn);
+                ArkToastNotification.ShowToast(
+                    alertOn ? "DURESS ALARMI AKTİF" : "ALARM TEMİZLENDİ",
+                    alertOn ? "Sistemde sessiz panik oturumu tespit edildi!" : "Güvenlik durumu normale döndü.",
+                    alertOn ? ToastType.Error : ToastType.Success);
+            };
+
+            Button btnTotpSetup = new Button { Text = "🔐 2FA TOTP", Location = new Point(425, 215), Size = new Size(185, 45) };
+            UiTheme.StyleButton(btnTotpSetup, UiTheme.CardLightBg, UiTheme.VibrantGold);
+            btnTotpSetup.Click += (s, e) =>
+            {
+                using (var totpForm = new TotpSetupForm())
+                {
+                    totpForm.ShowDialog();
+                }
+            };
+
+            Button btnApiToggle = new Button { Text = "🌐 REST API BAŞLAT", Location = new Point(620, 215), Size = new Size(205, 45) };
+            UiTheme.StyleButton(btnApiToggle, UiTheme.CardLightBg, Color.FromArgb(74, 222, 128));
+            btnApiToggle.Click += (s, e) =>
+            {
+                if (!_apiServer.IsRunning)
+                {
+                    try
+                    {
+                        _apiServer.Start();
+                        btnApiToggle.Text = "🟢 API AÇIK (DURDUR)";
+                        ArkToastNotification.ShowToast("REST API AKTİF", $"Sunucu {_apiServer.BaseUrl} adresinde çalışıyor.", ToastType.Success);
+                        _apiServer.OpenDocsInBrowser();
+                    }
+                    catch (Exception ex)
+                    {
+                        ArkToastNotification.ShowToast("API HATASI", ex.Message, ToastType.Error);
+                    }
+                }
+                else
+                {
+                    _apiServer.Stop();
+                    btnApiToggle.Text = "🌐 REST API BAŞLAT";
+                    ArkToastNotification.ShowToast("REST API DURDURULDU", "HTTP servisi güvenli şekilde kapatıldı.", ToastType.Info);
+                }
+            };
+
+            Button btnRunTests = new Button { Text = "🧪 BİRİM TESTLERİ", Location = new Point(835, 215), Size = new Size(205, 45) };
+            UiTheme.StyleButton(btnRunTests, UiTheme.CardLightBg, UiTheme.PureWhite);
+            btnRunTests.Click += (s, e) =>
+            {
+                using (var testForm = new UnitTestRunnerForm())
+                {
+                    testForm.ShowDialog();
+                }
+            };
 
             pnlAdminDashboard.Controls.Add(lblAdminHead);
             pnlAdminDashboard.Controls.Add(lblAdminInfo);
             pnlAdminDashboard.Controls.Add(btnGoUsers);
+            pnlAdminDashboard.Controls.Add(btnSimAlert);
+            pnlAdminDashboard.Controls.Add(btnTotpSetup);
+            pnlAdminDashboard.Controls.Add(btnApiToggle);
+            pnlAdminDashboard.Controls.Add(btnRunTests);
+            pnlAdminDashboard.Controls.Add(soc3D);
 
             this.Controls.Add(pnlHeader);
             this.Controls.Add(pnlBalanceCard);
@@ -244,7 +381,11 @@ namespace MyProject007
             this.Controls.Add(pnlAdminDashboard);
 
             this.Load += MainForm_Load;
-            this.FormClosing += (s, e) => Application.Exit();
+            this.FormClosing += (s, e) =>
+            {
+                _apiServer.Stop();
+                Application.Exit();
+            };
         }
 
         private void SetupSessionTimer()
@@ -262,14 +403,15 @@ namespace MyProject007
 
             bool isAdmin = (Session.Rol == "Admin");
             btnUserManagement.Visible = isAdmin;
+            btnWealthCenter.Visible = !isAdmin;
 
-           
             if (isAdmin)
             {
                 pnlBalanceCard.Visible = false;
                 pnlTransfer.Visible = false;
                 pnlHistory.Visible = false;
                 pnlAdminDashboard.Visible = true;
+                ArkToastNotification.ShowToast("YÖNETİCİ OTURUMU", "3D SOC, REST API ve Test Merkezi hazır.", ToastType.Info);
             }
             else
             {
@@ -278,22 +420,64 @@ namespace MyProject007
                 pnlHistory.Visible = true;
                 pnlAdminDashboard.Visible = false;
                 BakiyeVeGecmisYukle();
-            }
 
-            this.ActiveControl = lblBankLogo;
+                var oldCard = pnlBalanceCard.Controls["card3D"];
+                if (oldCard != null) pnlBalanceCard.Controls.Remove(oldCard);
+
+                int maxBalanceWidth = pnlTransfer.Left - pnlBalanceCard.Left - 14;
+                if (maxBalanceWidth > 420) pnlBalanceCard.Width = maxBalanceWidth;
+
+                lblAccNo.Visible = false;
+
+                card3D = new ArkBank3DCardControl
+                {
+                    Name = "card3D",
+                    Location = new Point(14, 22),
+                    Size = new Size(255, 158),
+                    CardHolder = Session.AdSoyad,
+                    AccountNumber = Session.AccountNumber,
+                    BalanceText = $"₺{Session.Balance:N2}",
+                    IsDuressMode = Session.IsDuressSession,
+                    IsVaultLocked = Session.VaultBalance > 0
+                };
+                pnlBalanceCard.Controls.Add(card3D);
+                card3D.BringToFront();
+
+                int rightStartX = card3D.Right + 14;
+                lblCardHead.Location = new Point(rightStartX, 24);
+                lblBalanceValue.Location = new Point(rightStartX, 52);
+
+                int availableBtnWidth = pnlBalanceCard.Width - rightStartX - 16;
+                int singleBtnW = Math.Min(115, (availableBtnWidth - 8) / 2);
+
+                btnChangePassword.Size = new Size(singleBtnW, 36);
+                btnChangePassword.Location = new Point(rightStartX, 132);
+
+                btnChangeDuressPassword.Size = new Size(singleBtnW, 36);
+                btnChangeDuressPassword.Location = new Point(rightStartX + singleBtnW + 8, 132);
+
+                ArkToastNotification.ShowToast("HOŞ GELDİNİZ", $"{Session.AdSoyad}, korumalı oturumunuz başlatıldı.", ToastType.Success);
+            }
         }
 
         private void BakiyeVeGecmisYukle()
         {
             lblBalanceValue.Text = $"{Session.Balance:C2}";
 
+            if (card3D != null)
+            {
+                card3D.BalanceText = $"₺{Session.Balance:N2}";
+                card3D.IsVaultLocked = Session.VaultBalance > 0;
+                card3D.Invalidate();
+            }
+
             if (Session.IsDuressSession)
             {
-                lblCardHead.Text = "VADESİZ MEVDUAT HESABI [KORUMALI]";
+                lblCardHead.Text = "VADESİZ MEVDUAT [KORUMALI]";
             }
             else if (Session.VaultBalance > 0 && Session.VaultUnlockDate.HasValue)
             {
-                lblCardHead.Text = $"VADESİZ MEVDUAT (Kilitli Kasa: {Session.VaultBalance:C2} - Kilit: {Session.VaultUnlockDate.Value:dd.MM HH:mm})";
+                lblCardHead.Text = $"VADESİZ (Kasa: {Session.VaultBalance:C2})";
             }
             else
             {
@@ -319,13 +503,13 @@ namespace MyProject007
             if (kalan.TotalSeconds <= 60 && kalan.TotalSeconds > 0 && !sessionUyarisiGosterildi)
             {
                 sessionUyarisiGosterildi = true;
-                MessageBox.Show("Oturumunuz 1 dakika içerisinde sona erecektir.",
-                    "Oturum Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ArkToastNotification.ShowToast("OTURUM UYARISI", "Oturumunuz 1 dakika içinde sona erecektir.", ToastType.Warning);
             }
 
             if (Session.SessionSuresiDolduMu())
             {
                 timerSession.Stop();
+                _apiServer.Stop();
                 MessageBox.Show("Uzun süre işlem yapılmadığı için oturumunuz sonlandırılmıştır.",
                     "Oturum Zaman Aşımı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -344,25 +528,35 @@ namespace MyProject007
 
             if (string.IsNullOrEmpty(targetAcc) || !decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
             {
-                MessageBox.Show("Lütfen geçerli bir alıcı hesap numarası ve tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ArkToastNotification.ShowToast("GEÇERSİZ GİRİŞ", "Lütfen geçerli bir alıcı hesap numarası ve tutar giriniz.", ToastType.Warning);
                 return;
             }
 
-         
-            if (_userService.IsHighRiskTransfer(Session.UserID, amount))
+            var risk = FraudDetectionEngine.EvaluateTransfer(Session.UserID, amount, Session.Balance);
+
+            if (risk.BlockTransaction)
             {
+                ArkToastNotification.ShowToast("KRİTİK RİSK ENGELİ", $"Risk Skoru: {risk.RiskScore}/100 ({risk.RiskLevel}). İşlem durduruldu.", ToastType.Error);
+                MessageBox.Show("İşlem güvenlik motoru tarafından engellendi:\n\n• " + string.Join("\n• ", risk.Reasons),
+                    "Fraud Koruma Kalkanı", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
+            if (risk.RequiresOtp || _userService.IsHighRiskTransfer(Session.UserID, amount))
+            {
+                ArkToastNotification.ShowToast("2FA DOĞRULAMA GEREKLİ", $"Risk Skoru: {risk.RiskScore}/100 ({risk.RiskLevel}). OTP onayı bekleniyor.", ToastType.Warning);
                 var otpForm = new OtpVerificationForm(amount);
                 otpForm.ShowDialog();
                 if (!otpForm.IsVerified)
                 {
-                    MessageBox.Show("Yüksek riskli transfer güvenlik onayı verilmediği için iptal edildi.", "İşlem Reddedildi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ArkToastNotification.ShowToast("İŞLEM REDDEDİLDİ", "Güvenlik onayı verilmediği için transfer iptal edildi.", ToastType.Error);
                     return;
                 }
             }
             else
             {
                 var dialog = MessageBox.Show(
-                    $"{targetAcc} numaralı hesaba {amount:C2} tutarında para göndermek istediğinize emin misiniz?",
+                    $"{targetAcc} numaralı hesaba {amount:C2} tutarında para göndermek istediğinize emin misiniz?\n(Risk Skoru: {risk.RiskScore}/100 - {risk.RiskLevel})",
                     "Transfer Onayı",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
@@ -373,7 +567,9 @@ namespace MyProject007
             try
             {
                 _userService.TransferMoney(Session.UserID, targetAcc, amount, desc);
-                MessageBox.Show("Para transferi başarıyla gerçekleşti.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                ArkToastNotification.ShowToast("TRANSFER BAŞARILI", $"{amount:C2} tutarındaki işlem onaylandı. Dekont hazırlanıyor...", ToastType.Success);
+                ReceiptAndExportService.GenerateCorporateReceipt(Session.AdSoyad, Session.AccountNumber, targetAcc, amount, desc);
 
                 UiTheme.SetPlaceholder(txtTargetAcc, HINT_TARGET_ACC);
                 UiTheme.SetPlaceholder(txtTransferAmount, HINT_AMOUNT);
@@ -384,7 +580,7 @@ namespace MyProject007
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Güvenlik Engeli", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ArkToastNotification.ShowToast("GÜVENLİK ENGELİ", ex.Message, ToastType.Error);
             }
         }
 
@@ -394,6 +590,7 @@ namespace MyProject007
             if (result == DialogResult.Yes)
             {
                 timerSession.Stop();
+                _apiServer.Stop();
                 Session.SessionTemizle();
                 LoginForm login = new LoginForm();
                 login.Show();

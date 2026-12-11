@@ -30,13 +30,22 @@ namespace MyProject007
             this.MaximizeBox = false;
             this.BackColor = UiTheme.BgDark;
 
-            Panel card = new Panel { Size = new Size(390, 260), Location = new Point(22, 18), BackColor = UiTheme.CardBg };
+            Ark3DPanel card = new Ark3DPanel
+            {
+                Size = new Size(390, 260),
+                Location = new Point(22, 18),
+                CardTopColor = Color.FromArgb(32, 22, 34),
+                CardBottomColor = Color.FromArgb(16, 14, 24),
+                AccentBorderColor = UiTheme.CrimsonRed,
+                CornerRadius = 16
+            };
 
             Label lblTitle = new Label
             {
                 Text = "ACİL DURUM (DURESS) PAROLASI",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = UiTheme.CrimsonRed,
+                BackColor = Color.Transparent,
                 Location = new Point(20, 15),
                 AutoSize = true
             };
@@ -46,16 +55,31 @@ namespace MyProject007
                 Text = "Zorla veya tehdit altında oturum açmanız istendiğinde bu parolayı kullanın. Sistem sahte bakiye gösterecek ve transferleri kilitleyecektir.",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = UiTheme.LightIceBlue,
+                BackColor = Color.Transparent,
                 Location = new Point(22, 45),
                 Size = new Size(350, 42)
             };
 
-            Label lblNew = new Label { Text = "Yeni Panik Parolası", Location = new Point(22, 95), ForeColor = UiTheme.PureWhite, AutoSize = true };
+            Label lblNew = new Label
+            {
+                Text = "Yeni Panik Parolası",
+                Location = new Point(22, 95),
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                AutoSize = true
+            };
             txtNewPanic = new TextBox { Location = new Point(22, 118), Size = new Size(345, 26) };
             UiTheme.StyleTextBox(txtNewPanic);
             UiTheme.SetPlaceholder(txtNewPanic, HINT_PASS, isPassword: true);
 
-            Label lblConf = new Label { Text = "Yeni Panik Parolası (Tekrar)", Location = new Point(22, 150), ForeColor = UiTheme.PureWhite, AutoSize = true };
+            Label lblConf = new Label
+            {
+                Text = "Yeni Panik Parolası (Tekrar)",
+                Location = new Point(22, 150),
+                ForeColor = UiTheme.PureWhite,
+                BackColor = Color.Transparent,
+                AutoSize = true
+            };
             txtConfirm = new TextBox { Location = new Point(22, 172), Size = new Size(345, 26) };
             UiTheme.StyleTextBox(txtConfirm);
             UiTheme.SetPlaceholder(txtConfirm, HINT_PASS, isPassword: true);
